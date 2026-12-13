@@ -1,0 +1,615 @@
+{
+ "_about": "Constants extracted read-only from the code (repo branch main/claude/great-bell-kboaa6 at export time). Each entry has its source file:line. \"code\" = verbatim source line(s).",
+ "games": {
+  "GAME_LEVELS_BY_PATH": {
+   "source": "public/app.js:16494",
+   "file": "content/GAME_LEVELS_BY_PATH.json"
+  },
+  "games_catalog_seed_rows": {
+   "source": "server.js:3313-3324",
+   "code": "          INSERT INTO games_catalog\n            (title, subject, age_min, age_max, difficulty, flw_reward, file_path, thumbnail_emoji, is_active)\n          VALUES\n            ('אנגלית — מהאלף-בית למילים', 'english', 5, 8, 1, 20, 'games/english-alphabet-1.html', '🔤', true),\n            ('עברית — מהאלף-בית למילים', 'hebrew', 5, 8, 1, 20, 'games/hebrew-letters-1.html', '🔤', true),\n            ('מתמטיקה — ספירה עד כפל', 'math', 4, 12, 2, 20, 'games/math-1.html', '🔢', true),\n            ('העיר שלי — כלכלה חכמה', 'finance', 10, 16, 3, 30, 'games/finance-city-1.html', '🏙️', true),\n            ('היום של OF — ניהול זמן', 'life', 6, 16, 2, 25, 'games/time-manager-1.html', '⏰', true),\n            ('OF מגלה ישראל', 'geography', 7, 16, 2, 25, 'games/israel-geo-1.html', '🗺️', true),\n            ('OF לוג׳יק', 'logic', 5, 16, 2, 25, 'games/logic-puzzle-1.html', '🧩', true),\n            ('OF חושב — טריוויה', 'general', 6, 16, 2, 20, 'games/trivia-1.html', '🧠', true)\n          ON CONFLICT DO NOTHING"
+  },
+  "default_character_url": {
+   "source": "server.js:3308",
+   "code": "          SET default_character_url = '/games/assets/images/robot-default.svg'"
+  },
+  "games_catalog_column_defaults": {
+   "age_min": 5,
+   "age_max": 12,
+   "difficulty": 1,
+   "flw_reward": 10,
+   "thumbnail_emoji": "🎮",
+   "character_url": "",
+   "badge": null,
+   "source": "server.js:3180-3196"
+  },
+  "game_assignments_defaults": {
+   "rounds_total": 3,
+   "rounds_used": 0,
+   "flw_per_round": 10,
+   "status": "active",
+   "start_level": 1,
+   "finance_age": null,
+   "level_progress": {},
+   "source": "server.js:3248-3260, 552-554"
+  },
+  "assign_game_api_defaults": {
+   "roundsTotal": 3,
+   "flwPerRound": 10,
+   "startLevel": 1,
+   "rule": "assigning cancels a previous active assignment of same child+game",
+   "source": "server.js:35626-35666"
+  },
+  "use_round_rules": {
+   "maxFlwPerLevel": "flw_per_round || 10",
+   "canonicalFlw": "Math.round(scorePercent/100*maxFlwPerLevel)",
+   "actualFlw": "max(0, canonicalFlw - flw already earned on that level)",
+   "canAdvance": "scorePercent >= 100",
+   "daily_cap_applied": false,
+   "source": "server.js:35690-35771"
+  },
+  "free_play_rules": {
+   "one_free_round_per_game_per_child_per_day": true,
+   "table": "kid_free_play_log UNIQUE(child_user_id, game_id, played_date)",
+   "daily_cap": "min(flwEarned, max_daily_flw - today_sum(game_sessions.flw_earned))",
+   "flw_amount_from_client_unvalidated": true,
+   "source": "server.js:35352-35420; public/app.js:15955-15970"
+  },
+  "family_ui": {
+   "rounds_options": [
+    1,
+    2,
+    3,
+    5,
+    10
+   ],
+   "default_selected_rounds": 3,
+   "quest_wizard_flw_default": 15,
+   "quest_wizard_flw_range": [
+    1,
+    100
+   ],
+   "quest_wizard_pass_default": 70,
+   "quest_wizard_pass_range": [
+    50,
+    100
+   ],
+   "source": "public/app.js:16489,16590,16805-16810,16987-16988"
+  },
+  "per_game": {
+   "english-alphabet-1.html": {
+    "flwPerWin_default": 2,
+    "flwPerWin_from_INIT": "max(1, floor(flwReward/10))",
+    "quiz_questions": 10,
+    "final_test_questions": 15,
+    "level_done_bonus": 5,
+    "test_pass_bonus": 10,
+    "finish_bonus": 20,
+    "advanceThreshold": "assignedLevel>0 ? 100 : 80",
+    "combo_at_streak": 3,
+    "stars": {
+     "3": ">=90",
+     "2": ">=70"
+    },
+    "content": "inline LETTERS, WORDS"
+   },
+   "hebrew-letters-1.html": {
+    "flwPerWin_default": 2,
+    "flwPerWin_from_INIT": "max(1, floor(flwReward/10))",
+    "quiz_questions": 10,
+    "grammar_test_questions": 12,
+    "level_done_bonus": 5,
+    "test_pass_bonus": 10,
+    "finish_bonus": 20,
+    "advanceThreshold": "assignedLevel>0 ? 100 : 80",
+    "combo_at_streak": 3,
+    "stars": {
+     "3": ">=90",
+     "2": ">=70"
+    },
+    "content": "inline LETTERS, WORDS4, GRAMMAR_QUESTIONS"
+   },
+   "math-1.html": {
+    "flwPerWin_default": 2,
+    "flwPerWin_from_INIT": "max(1, floor(flwReward/10))",
+    "questions_per_level": "level>=3 ? 15 : 10",
+    "level_done_bonus": 5,
+    "test_pass": "pct>=80",
+    "test_pass_bonus": 10,
+    "finish_bonus": 20,
+    "advanceThreshold": "assignedLevel>0 ? 100 : 80",
+    "content": "generated in code (random)"
+   },
+   "finance-city-1.html": {
+    "flwPerWin_default": 3,
+    "flwPerWin_from_INIT": "floor(flwReward/5)",
+    "ok_decision": "floor(flwPerWin/2)",
+    "INCOME": {
+     "10": 500,
+     "12": 600,
+     "13": 750,
+     "15": 1000
+    },
+    "savings_interest": "5% for age>=13",
+    "overall": "ratio*0.4+decRatio*0.4+hapRatio*0.2",
+    "bonusFlw": "round(overall*30)",
+    "tiers": {
+     ">=0.75": "עיר מדהימה! 🏆",
+     ">=0.5": "עיר טובה! 🎉",
+     ">=0.3": "עיר בהתפתחות 📈",
+     "else": "צריך להשתפר 💪"
+    },
+    "content": "inline SCENARIOS, EVENTS, AGE_TIPS"
+   },
+   "israel-geo-1.html": {
+    "flwPerWin_default": 3,
+    "flwPerWin_from_INIT": "floor(flwReward/8)",
+    "streak_bonus": "+1 at streak>=3",
+    "questions": 12,
+    "end_bonus": "round(pct*0.2)",
+    "tiers": {
+     ">=85": "סייר מעולה! אלוף גיאוגרפיה!",
+     ">=65": "סייר טוב! יש עוד לגלות",
+     "else": "מתחיל לגלות! המשך לסייר"
+    },
+    "content": "inline CITIES, LANDMARKS"
+   },
+   "logic-puzzle-1.html": {
+    "flwPerWin_default": 3,
+    "flwPerWin_from_INIT": "floor(flwReward/8)",
+    "streak_bonus": "streak>=5 ? 2 : streak>=3 ? 1 : 0",
+    "end_bonus": "round(pct*0.2)",
+    "tiers": {
+     ">=87": "אלוף לוגיקה! גאוני!",
+     ">=65": "חשיבה טובה! המשך!",
+     "else": "מתחיל לחשוב! ננסה שוב"
+    },
+    "content": "inline QUESTIONS"
+   },
+   "time-manager-1.html": {
+    "flwPerWin_default": 3,
+    "flwPerWin_from_INIT": "floor(flwReward/8)",
+    "ok_placement": "max(1, floor(flwPerWin*0.5))",
+    "start_energy": 80,
+    "pct": "(good + ok*0.5)/total*100",
+    "end_bonus": "round(pct*0.15)",
+    "content": "inline LEARN_STEPS, TASKS, ROBOT_SAYS"
+   },
+   "trivia-1.html": {
+    "TIMER_SEC": 15,
+    "QUESTIONS_PER_GAME": 10,
+    "flwPerWin_default": 2,
+    "flwPerWin_from_INIT": "max(1, floor(flwReward/5))",
+    "points_per_correct": "10 + floor(timeLeft*0.5)",
+    "flw_per_correct": "timeLeft<5 ? flwPerWin+1 : flwPerWin",
+    "combo_at_streak": 3,
+    "stars": {
+     "3": ">=80",
+     "2": ">=50"
+    },
+    "age_buckets": "age>=13 ? 13 : age>=10 ? 10 : 6",
+    "content": "fetch /games/trivia-questions.json"
+   }
+  },
+  "note": "per_game values summarized from public/games/*.html (the files themselves are in files/public/games/)"
+ },
+ "quests": {
+  "quest_library_defaults": {
+   "age_min": 5,
+   "age_max": 16,
+   "difficulty": 1,
+   "flw_reward": 15,
+   "pass_score": 70,
+   "visibility": "private",
+   "visibility_values": [
+    "private",
+    "public",
+    "community",
+    "builtin"
+   ],
+   "source": "server.js:3328-3351"
+  },
+  "auto_hide_after_reports": {
+   "source": "server.js:4112",
+   "code": "    if(parseInt(reports.rows[0].cnt) >= 3){"
+  },
+  "auto_hide_on_rating": {
+   "source": "server.js:4091",
+   "code": "    const shouldHide = parseFloat(newAvg) < 2.5 && parseInt(cnt) >= 5;"
+  },
+  "listing": "public+builtin (+community of the group), is_hidden=false, ORDER BY builtin first, is_featured, then rating/popular/newest, LIMIT 100 (server.js:3955-3986)",
+  "share_hardcoded_ages": {
+   "age_min": 6,
+   "age_max": 16,
+   "source": "server.js:4001"
+  },
+  "kid_quest_defaults": {
+   "flw_reward": 10,
+   "pass_score": 70,
+   "subject": "general",
+   "status": "active",
+   "source": "server.js:3262-3277"
+  },
+  "kid_quest_payout": {
+   "passed": "score >= pass_score",
+   "flw": "passed ? flw_reward : round(flw_reward*score/100)",
+   "source": "server.js:35874-35930"
+  },
+  "BUILTIN_QUESTS_DATA": {
+   "source": "server.js:338-531",
+   "file": "content/BUILTIN_QUESTS_DATA.json",
+   "quests": 16,
+   "questions": 160
+  },
+  "seed_script": {
+   "source": "scripts/seed-quest-library.js",
+   "file": "content/quest_library_seed_script_QUESTS.json",
+   "quests": 17,
+   "questions": 170,
+   "note": "superset of BUILTIN (adds music quest)"
+  },
+  "notifications": {
+   "quest_assigned": "קווסט חדש מחכה לך! 🎯",
+   "quest_completed_template": "${passed?'✅':'📊'} קווסט הושלם — ציון: ${score}%",
+   "game_assigned": "משחק חדש מחכה לך! 🎮"
+  }
+ },
+ "flw_kid": {
+  "flw_kid_config_defaults": {
+   "flw_value_ils": 0.1,
+   "max_daily_flw": 50,
+   "auto_approve": false,
+   "source": "server.js:3209-3218"
+  },
+  "fallbacks": "server.js:35344, 35376, 35428, 35457; public/app.js:7449,16288,16382-16391,16411,16443",
+  "rules": [
+   "daily cap applies only to free play (/api/kids/award-flw), not to quests, academy or assigned-game rounds",
+   "redeem: ILS = FLW × flw_value_ils; parent approves; balance decreases, redeemed_flw increases; income row for child + expense row for admin, category allowance",
+   "auto_approve is stored but never read (not implemented)",
+   "academy pass credits custom_reward||reward into flw_kid_wallets (also for business employees)"
+  ]
+ },
+ "academy": {
+  "quiz_bundles_defaults": {
+   "threshold": 85,
+   "reward": 10,
+   "created_by": "SYSTEM"
+  },
+  "manual_create_defaults": {
+   "type": "professional",
+   "threshold": 80,
+   "source": "server.js:12226"
+  },
+  "ai_generate": {
+   "source": "server.js:12287",
+   "model": "Gemini 2.5-flash",
+   "questions": 5,
+   "reward": 10,
+   "note": "staff-training prompt when group type is BUSINESS, kids quiz otherwise"
+  },
+  "pass": "score >= threshold → custom_reward || reward to flw_kid_wallets (server.js:12187)"
+ },
+ "live_games": {
+  "score_formula": {
+   "server": "Math.round(100 + (speed / (timeSec*1000)) * 900)  (100–1000 per correct answer)",
+   "default_time_seconds": 20,
+   "editor_time_range": [
+    5,
+    60
+   ],
+   "leaderboard_limit": 50,
+   "source": "server.js:39040-39046; public/game.html:636-638"
+  },
+  "game_code": {
+   "length": 6,
+   "alphabet": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+   "source": "server.js:38829"
+  },
+  "images": "sponsor_logo / character_image stored as base64 data URI in DB (max 5MB, png/jpeg/webp) → exported to media/live_games/",
+  "assign_notification": {
+   "source": "server.js:38780-38794",
+   "code": "    const link = `https://weflowz.co.il/game/${g.game_code}`;\n    const notifMsg = message || `🏆 הוזמנת למשחק טריוויה: \"${g.title}\"${g.prize ? ' · פרס: ' + g.prize : ''} → ${link}`;\n    let assigned = 0;\n    for (const gid of groupIds) {\n      try {\n        await pool.query(`INSERT INTO live_game_assignments (game_id, group_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [gameId, gid]);\n        await pool.query(\n          `INSERT INTO alert_notifications (group_id, trigger_type, message, reference_key) VALUES ($1,'live_game',$2,$3)`,\n          [gid, notifMsg, `game:${g.game_code}`]\n        );\n        // גם לתיבת דואר נכנס\n        await pool.query(\n          `INSERT INTO inbox_messages (group_id, sender_type, sender_name, subject, content) VALUES ($1,'system','WEFLOWZ',$2,$3)`,\n          [gid, `הוזמנת למשחק: ${g.title}`, notifMsg]\n        );"
+  },
+  "notify_start": {
+   "source": "server.js:39212-39222",
+   "code": "    const msg = `⏰ המשחק \"${g.title}\" עומד להתחיל! מהרו להיכנס: ${link}`;\n    const parts = await pool.query(`SELECT group_id FROM live_game_participants WHERE game_id=$1 AND approved=true AND group_id IS NOT NULL`, [req.params.id]);\n    let sent = 0;\n    for (const p of parts.rows) {\n      try {\n        await pool.query(`INSERT INTO alert_notifications (group_id, trigger_type, message, reference_key) VALUES ($1,'live_game',$2,$3)`, [p.group_id, msg, `game:${g.game_code}`]);\n        await pool.query(\n          `INSERT INTO inbox_messages (group_id, sender_type, sender_name, subject, content) VALUES ($1,'system','WEFLOWZ',$2,$3)`,\n          [p.group_id, `⏰ ${g.title} — המשחק עומד להתחיל!`, msg]\n        );\n        sent++;"
+  },
+  "whatsapp_share_default": {
+   "source": "public/sa-app.js:12334-12338",
+   "code": "  const prodLink = `https://weflowz.co.il/game/${gameCode}`;\n  const defaultWaMsg = `🏆 הוזמנת למשחק${gMeta.title ? ': ' + gMeta.title : ' טריוויה חי'}!${gMeta.sponsor_name ? '\\nבחסות: ' + gMeta.sponsor_name : ''}${gMeta.prize ? '\\nפרס: ' + gMeta.prize : ''}\\nלחץ כדי להצטרף:\\n${prodLink}`;\n  const waMsg = (gMeta.whatsapp_text || defaultWaMsg).replace(/\\{link\\}/g, prodLink);\n  const waText = encodeURIComponent(waMsg);\n  modal.innerHTML = `"
+  },
+  "whatsapp_per_user": {
+   "source": "public/sa-app.js:12514",
+   "code": "    const waText = encodeURIComponent(`היי ${u.nickname || ''}! 🏆\\nהוזמנת למשחק טריוויה חי ב-WEFLOWZ!\\nלחץ כאן להצטרפות:\\n${link}`);"
+  },
+  "whatsapp_placeholder": "{link} is replaced with https://weflowz.co.il/game/<code> in custom whatsapp_text",
+  "join_source_labels": {
+   "inbox": "אינבוקס",
+   "whatsapp": "WhatsApp",
+   "telegram": "Telegram",
+   "direct": "ישיר",
+   "direct-internal": "פנימי",
+   "external": "חיצוני"
+  },
+  "player_texts": {
+   "prize": "🏆 פרס: ${state.prize}",
+   "waiting_approval": "ממתין לאישור המנהל",
+   "default_display_name_client": "שחקן",
+   "default_display_name_server": "אנונימי",
+   "errors": [
+    "המשחק אינו זמין",
+    "המשחק הסתיים",
+    "משחק לא נמצא",
+    "לא נמצאו שאלות במשחק זה. יש להוסיף שאלות לפני ההתחלה."
+   ]
+  },
+  "editor_labels": {
+   "title": "שם האירוע / המשחק *",
+   "business": "שם עסק / חסות",
+   "prize": "פרס",
+   "prize_placeholder": "לדוגמה: שובר מתנה ₪200",
+   "sponsor_name": "שם החסות (מוצג בחלונית פתיחה)",
+   "sponsor_name_placeholder": "לדוגמה: בחסות סופר X",
+   "sponsor_text": "טקסט חלונית פתיחה",
+   "whatsapp_text": "טקסט הודעת וואטסאפ (ישלח עם קישור)",
+   "whatsapp_placeholder": "אם ריק, יישלח טקסט ברירת מחדל",
+   "logo": "לוגו נותן חסות (PNG)",
+   "character": "דמות מלווה (PNG)",
+   "is_public": "פתוח לכל חברי הקהילה (מופיע בלוח הקהילה)",
+   "is_hidden": "הסתר משחק (חסום גם ויזואלית)"
+  },
+  "not_found": "no push/SMS/email templates for live games; delivery = alert_notifications + inbox_messages + manual wa.me links. No default prize/rules text."
+ },
+ "kol_haam": {
+  "thresholds": {
+   "item_auto_quarantine_reports": {
+    "value": 5,
+    "source": "server.js:41428",
+    "code": "            if (rows[0]?.report_count >= 5) {"
+   },
+   "comment_auto_hide_reports": {
+    "value": 5,
+    "source": "server.js:41434",
+    "code": "            if (rows[0]?.report_count >= 5) {"
+   },
+   "global_streak_peak_score": {
+    "value": 250,
+    "condition": "status PUBLISHED_GLOBAL, first-week peak trending score",
+    "source": "server.js:44876",
+    "code": "            if (item.status === 'PUBLISHED_GLOBAL' && peak >= 250) {"
+   },
+   "local_streak_peak_score": {
+    "value": 50,
+    "source": "server.js:44885",
+    "code": "            } else if (peak >= 50) {"
+   },
+   "streak_for_badge": {
+    "value": 3,
+    "LOCAL_LEADER": "local_streak>=3 while DEFAULT",
+    "GLOBAL_LEADER": "global_streak>=3",
+    "source": "server.js:44879,44888"
+   },
+   "legacy_decay_days": {
+    "value": 60,
+    "source": "server.js:44906",
+    "code": "                    AND ci.published_at >= NOW()-INTERVAL '60 days'"
+   },
+   "revoke_default_days": {
+    "value": 30,
+    "source": "server.js:45776"
+   },
+   "trending_score": "(2*L - 1*D + 3*C + 5*S + 4*V) / (hoursAgo + 2)^1.3 ; recomputed every 15 min for items of last 90 days (server.js:40900-40931)",
+   "first_week_window_days": 7,
+   "comment_max_depth": 3,
+   "comment_edit_window_minutes": 15,
+   "view_dedup_minutes": 30,
+   "max_tags_per_item": 10,
+   "reading_time": "max(1, ceil(words/200))",
+   "feed_page_size": 20,
+   "search_min_query_length": 2,
+   "editor_picks_shown": 5,
+   "sa_bulk_max_items": 100,
+   "duplicate_check": "pg_trgm similarity(title) > 0.35, LIMIT 5"
+  },
+  "ai_copilot": {
+   "daily_quota_per_family": {
+    "value": 20,
+    "override_setting": "system_settings.kh_ai_copilot_daily_limit",
+    "source": "server.js:43226",
+    "code": "    let dailyLimit = 20;"
+   },
+   "ui_mismatch": {
+    "ui_text": "עד 10 קריאות ביום",
+    "source": "public/kol-haam-app.js:2173",
+    "note": "UI says 10, backend default is 20"
+   },
+   "model": "claude-sonnet-4-6 (Anthropic Messages API, anthropic-version 2023-06-01). API key from env ANTHROPIC_API_KEY — not exported.",
+   "system_prompt": null,
+   "actions": [
+    "grammar",
+    "title",
+    "subtitle",
+    "summary",
+    "tags",
+    "duplicate_check (SQL only)",
+    "safety_scan",
+    "cover_suggestion"
+   ],
+   "prompts": {
+    "edit_prompt": {
+     "source": "server.js:45936",
+     "template": "אתה עורך תוכן ישראלי מנוסה. עזור לכותב לשפר את הכתבה הבאה.\n\nכותרת: ${it.title}\nתת-כותרת: ${it.subtitle || ''}\nתוכן: ${plainText.slice(0, 3000)}\n\nהחזר JSON בלבד (ללא markdown) עם המבנה הבא:\n{\n  \"grammar\": {\"corrections\": [{\"original\": \"...\", \"suggested\": \"...\"}], \"corrected_full_text\": \"טקסט מתוקן...\"},\n  \"title_suggestions\": [\"הצעה 1\", \"הצעה 2\", \"הצעה 3\"],\n  \"subtitle_suggestions\": [\"הצעה 1\", \"הצעה 2\"],\n  \"summary\": \"תקציר 3-5 שורות...\",\n  \"tag_suggestions\": [\"תגית1\", \"תגית2\", \"תגית3\", \"תגית4\"]\n}\n\nפעל רק על הפעולות שנדרשות: ${wantAI.join(', ')}\nהשאר שדות לא נדרשים ריקים ([] או \"\").",
+     "max_tokens": 1500,
+     "input_truncation": 3000
+    },
+    "safety_prompt": {
+     "source": "server.js:45995",
+     "template": "בדוק את הטקסט הבא לאיתור בעיות:\n\n\"${plainText.slice(0, 2000)}\"\n\nהחזר JSON בלבד:\n{\n  \"offensive_language\": false,\n  \"defamation_risk\": false,\n  \"personal_info_exposed\": false,\n  \"copied_content_suspected\": false,\n  \"flags\": []\n}\n\nאם יש בעיה, הוסף הסבר קצר לשדה flags כמערך של מחרוזות.",
+     "max_tokens": 400,
+     "input_truncation": 2000
+    },
+    "cover_prompt": {
+     "source": "server.js:46030",
+     "template": "הצע 3 ביטויי חיפוש בעברית ובאנגלית לתמונת שער מתאימה לכתבה בנושא: \"${it.title}\". החזר JSON: {\"queries\": [\"...\", \"...\", \"...\"]}",
+     "max_tokens": 200
+    }
+   },
+   "quota_message": "הגעת למכסת השימוש היומית בעוזר הכתיבה (${quota.dailyLimit} קריאות ביום)",
+   "safety_warning_ui": "⚠️ בדיקת הבטיחות זיהתה חשד לבעיה. דיווח נשלח ל-ZM לידיעה. תוכל להמשיך ולשלוח לאישור."
+  },
+  "default_categories": {
+   "global": {
+    "source": "server.js:39418",
+    "code": "        const globalCats = ['חינוך ומשפחה','צרכנות ויוקר המחיה','חדשות ועדכונים','פתרונות מהקהילה'];",
+    "values": [
+     "חינוך ומשפחה",
+     "צרכנות ויוקר המחיה",
+     "חדשות ועדכונים",
+     "פתרונות מהקהילה"
+    ],
+    "scope_level": "GLOBAL",
+    "is_default": true
+   },
+   "local_per_new_community": {
+    "source": "server.js:39486",
+    "code": "    const localDefaults = ['ועד שכונה ופיתוח','גינות ופארקים','אירועים קהילתיים'];",
+    "values": [
+     "ועד שכונה ופיתוח",
+     "גינות ופארקים",
+     "אירועים קהילתיים"
+    ],
+    "scope_level": "LOCAL",
+    "is_default": true
+   },
+   "note": "no slug/icon/order columns; order = id"
+  },
+  "achievement_types_seed": {
+   "source": "server.js:44766-44773",
+   "code": "            { key: 'FIRST_PUBLISH',    title: 'כתבה ראשונה',      description: 'פרסמת את הכתבה הראשונה שלך', icon: '✍️',  flow: 10,  scope: 'local' },\n            { key: 'FIRST_LOCAL_PICK', title: 'בחירת עורך מקומי', description: 'נבחרת לבחירת עורך ברמה מקומית', icon: '⭐', flow: 25,  scope: 'local' },\n            { key: 'FIRST_GLOBAL_PICK',title: 'בחירת עורך ארצי',  description: 'נבחרת לבחירת עורך ברמה ארצית', icon: '🌟', flow: 50,  scope: 'global' },\n            { key: 'LOCAL_LEADER',     title: 'מוביל קהילתי',      description: 'השגת תג מוביל קהילתי', icon: '🏅',          flow: 30,  scope: 'local' },\n            { key: 'GLOBAL_LEADER',    title: 'מוביל ארצי',        description: 'השגת תג מוביל ארצי', icon: '🌍',            flow: 100, scope: 'global' },\n            { key: 'ARTICLE_OF_WEEK',  title: 'כתבת השבוע',       description: 'כתבתך נבחרה לכתבת השבוע', icon: '🏆',       flow: 40,  scope: 'global' },\n            { key: 'ARTICLE_OF_MONTH', title: 'כתבת החודש',       description: 'כתבתך נבחרה לכתבת החודש', icon: '🥇',       flow: 100, scope: 'global' },\n            { key: 'MOST_SHARED_WEEK', title: 'הכי משותפת',       description: 'כתבתך הייתה הכי משותפת בשבוע', icon: '📤',  flow: 30,  scope: 'global' },"
+  },
+  "report_reasons": [
+   "SPAM",
+   "MISLEADING",
+   "OFFENSIVE",
+   "COPYRIGHT",
+   "COMMERCIAL",
+   "PERSONAL_INFO"
+  ],
+  "statuses": [
+   "DRAFT",
+   "PENDING_ZM",
+   "PENDING_SA",
+   "PUBLISHED_LOCAL",
+   "PUBLISHED_GLOBAL",
+   "REJECTED"
+  ],
+  "content_types": [
+   "ARTICLE",
+   "QA_QUESTION",
+   "SUCCESS_STORY",
+   "WIKI_GUIDE"
+  ],
+  "badges": [
+   "DEFAULT",
+   "LOCAL_LEADER",
+   "GLOBAL_LEADER",
+   "LEGACY"
+  ],
+  "flow_reward_description": "תגמול קול העם: ${rewardReason}",
+  "notifications": "none — no notification/push/WhatsApp/email exists for any Kol HaAm event (verified by code search)",
+  "messages_backend": [
+   "שדות חובה חסרים",
+   "קטגוריה לא קיימת",
+   "לא נמצאה קהילה משויכת למשפחה זו",
+   "לא נמצא",
+   "אין הרשאה",
+   "לא ניתן לערוך פריט בסטטוס זה",
+   "ניתן למחוק רק טיוטות",
+   "ניתן לשלוח רק טיוטה",
+   "המשתמש אינו חבר בקבוצה זו",
+   "אין הרשאה לקהילה זו",
+   "יש תוכן פעיל בקטגוריה זו",
+   "סטטוס שגוי",
+   "נדרשת הערת דחייה",
+   "הקטגוריה אינה גלובלית. יש לשנות קטגוריה לגלובלית תחילה.",
+   "ניתן לשדרג רק כתבות מפורסמות מקומית",
+   "לא ניתן להוריד מפרסום פריט בסטטוס ${prev}",
+   "לא ניתן לפרסם מחדש פריט בסטטוס ${prev}",
+   "שדות חסרים",
+   "נדרש content_item_id או comment_id",
+   "תגובת הורה לא נמצאה",
+   "הגעת לעומק המקסימלי של דיון",
+   "לא ניתן לערוך תגובה לאחר 15 דקות",
+   "רק כותב הכתבה יכול לסמן תגובה",
+   "רק שאלות תומכות בסימון פתרון",
+   "רק כותב השאלה יכול לסמן פתרון",
+   "כבר הצבעת",
+   "קהילה לא נמצאה",
+   "לא ניתן לעבד את תשובת ה-AI",
+   "אוסף לא נמצא",
+   "תוכן לא נמצא"
+  ],
+  "messages_frontend": [
+   "יש להתחבר כדי להגיב",
+   "יש להתחבר כדי לשמור",
+   "נשמר לקריאה מאוחר יותר ⭐",
+   "הוסר מהשמורים",
+   "יש להתחבר כדי לכתוב תגובה",
+   "יש לכתוב טקסט",
+   "שגיאה בשליחת תגובה",
+   "פתרון סומן ✓",
+   "הצבעה נרשמה 🔼 (${r.solution_upvotes})",
+   "תגובה הוסתרה",
+   "יש לבחור סיבה",
+   "הדיווח נשלח",
+   "בקשת המחיקה נשלחה",
+   "טופל",
+   "שוחרר מהסגר",
+   "העלאת התמונה נכשלה",
+   "העלאת התמונה נכשלה. נסה שוב או פנה לתמיכה.",
+   "תמונה הועלתה",
+   "יש להזין כותרת",
+   "יש לבחור קטגוריה",
+   "יש לכתוב תוכן",
+   "טיוטה נשמרה",
+   "שגיאת תקשורת",
+   "נשלח לאישור Zone Manager",
+   "נמחקה",
+   "קטגוריה נוספה",
+   "אושר!",
+   "יש להזין הערת דחייה",
+   "נדחה",
+   "אושר לפרסום ארצי!",
+   "נדחה (כתבה נשארת מקומית)",
+   "בקשה נדחתה",
+   "הרשמה לניוזלטר — בקרוב!",
+   "יש להיכנס עם קבוצה"
+  ],
+  "messages_source": "server.js (Kol HaAm routes 39316-46140) and public/kol-haam-app.js"
+ },
+ "shuka": {
+  "campaign_order_texts": {
+   "ordering_disabled": "שמחים שאתם נלהבים כמונו ממוצרי השוק, הם יהיו זמינים בקרוב - ניתן להתעדכן מול רכזת הקהילה",
+   "closed_with_next": "השוק סגור כרגע. הפתיחה הקרובה: ${nextOpenText}",
+   "closed": "השוק סגור כרגע. ניתן להתעדכן מול רכזת הקהילה",
+   "one_business_per_order": "ניתן להזמין מוצרים מעסק אחד בלבד בכל הזמנה",
+   "default_customer_name": "לקוח"
+  },
+  "rules": {
+   "price_tolerance": "±(1% + 1) vs COALESCE(price_override, price) + max options extra",
+   "active_days_default": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "active_hours_default": "00:00-23:59",
+   "order_status_on_create": "pending_approval",
+   "order_source": "community_campaign",
+   "source": "server.js:15521-15639"
+  }
+ }
+}

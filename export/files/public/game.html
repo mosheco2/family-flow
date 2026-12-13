@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEFLOWZ — משחק חי</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Heebo', 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; }
+  .opt-btn { transition: all .15s; border: 2px solid transparent; }
+  .opt-btn:hover { transform: scale(1.02); }
+  .opt-btn.correct { background: #16a34a !important; border-color: #22c55e; }
+  .opt-btn.wrong { background: #dc2626 !important; border-color: #ef4444; }
+  .timer-ring { transform-origin: center; transform: rotate(-90deg); }
+  @keyframes fadein { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .fadein { animation: fadein .3s ease; }
+  .opt-colors { background: #1e293b; }
+  .opt-colors:nth-child(1) { border-right: 4px solid #6366f1; }
+  .opt-colors:nth-child(2) { border-right: 4px solid #f59e0b; }
+  .opt-colors:nth-child(3) { border-right: 4px solid #10b981; }
+  .opt-colors:nth-child(4) { border-right: 4px solid #ef4444; }
+  .brand-gradient { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+  input { color: #f1f5f9 !important; }
+  input::placeholder { color: #64748b !important; }
+  @keyframes firework { 0%{transform:scale(0) rotate(0deg);opacity:1} 100%{transform:scale(1.5) rotate(720deg);opacity:0} }
+  .firework { position:fixed; pointer-events:none; font-size:2rem; animation:firework 1.2s ease-out forwards; }
+  @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px #fbbf24} 50%{box-shadow:0 0 60px #fbbf24, 0 0 100px #f59e0b} }
+  .winner-glow { animation: pulse-glow 1.5s ease-in-out infinite; }
+  @keyframes spin-slow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  .spin-slow { animation: spin-slow 3s linear infinite; }
+  @keyframes slidedown { from{transform:translateY(-80px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .game-toast { animation: slidedown .4s ease; font-family: 'Heebo', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- Auth screen -->
+<div id="auth-screen" class="hidden fixed inset-0 bg-slate-900 z-50 flex flex-col">
+  <!-- Brand header -->
+  <div class="brand-gradient px-5 pt-12 pb-8 text-center">
+    <div class="text-4xl mb-2">⚡</div>
+    <div class="text-lg font-black tracking-wide text-white">WEFLOWZ</div>
+    <div class="text-white/70 text-xs mt-1">ניהול כסף · קהילה · משחקים</div>
+  </div>
+
+  <!-- Game info card -->
+  <div class="mx-4 -mt-4 bg-slate-800 rounded-2xl px-5 py-4 shadow-xl border border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="text-3xl">🏆</div>
+      <div>
+        <div class="font-bold text-slate-100" id="auth-game-title">טוען...</div>
+        <div class="text-xs text-slate-400" id="auth-game-prize"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="flex-1 overflow-y-auto px-4 pt-5 pb-8">
+    <p class="text-slate-400 text-sm text-center mb-5">כדי לשחק יש להתחבר או להירשם ל-<span class="text-indigo-400 font-bold">WEFLOWZ</span></p>
+
+    <!-- Toggle -->
+    <div class="flex bg-slate-800 rounded-xl p-1 mb-5 border border-slate-700">
+      <button onclick="showAuthTab('login')" id="tab-login" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-indigo-600 text-white transition">כניסה</button>
+      <button onclick="showAuthTab('register')" id="tab-register" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-slate-400 transition">הרשמה חינמית</button>
+    </div>
+
+    <!-- Login -->
+    <div id="auth-login" class="space-y-3">
+      <input id="lg-code" placeholder="קוד משפחה" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <input id="lg-nick" placeholder="שם משתמש" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <input id="lg-pass" type="password" placeholder="סיסמה" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <button onclick="doLogin()" class="w-full brand-gradient py-4 rounded-xl font-bold text-sm transition shadow-lg mt-2">כניסה למשחק ▶</button>
+    </div>
+
+    <!-- Register -->
+    <div id="auth-register" class="hidden space-y-3">
+      <div class="bg-indigo-900/30 border border-indigo-700/40 rounded-xl px-4 py-3 text-xs text-indigo-300">
+        ההרשמה יוצרת חשבון <strong>WEFLOWZ</strong> בחינם — ניהול כסף משפחתי, קהילה ועוד.
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="rg-name" placeholder="שם פרטי *" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+        <input id="rg-family" placeholder="שם משפחה *" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <input id="rg-group-name" placeholder="שם הבית / המשפחה (לדוג׳: משפחת כהן) *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+      <input id="rg-email" type="email" placeholder="מייל (לשחזור וניהול) *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" dir="ltr">
+      <input id="rg-city" placeholder="עיר מגורים *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+      <div class="grid grid-cols-2 gap-3">
+        <input id="rg-phone" placeholder="טלפון *" type="tel" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" dir="ltr">
+        <input id="rg-year" type="number" placeholder="שנת לידה *" min="1940" max="2015" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <input id="rg-pass" type="password" placeholder="סיסמה (לפחות 4 תווים) *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+      <label class="flex items-start gap-2 text-xs text-slate-400 cursor-pointer">
+        <input id="rg-tos" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-500 shrink-0">
+        <span>אני מסכים/ה ל<a href="/tos.html" target="_blank" class="text-indigo-400 underline">תנאי השימוש</a> ו<a href="/privacy.html" target="_blank" class="text-indigo-400 underline">מדיניות הפרטיות</a></span>
+      </label>
+      <button onclick="doRegister()" class="w-full brand-gradient py-4 rounded-xl font-bold text-sm transition shadow-lg">הרשמה וכניסה למשחק ▶</button>
+    </div>
+
+    <p id="auth-err" class="text-red-400 text-xs text-center mt-4 hidden"></p>
+  </div>
+</div>
+
+<!-- Join confirmation (for logged-in users) -->
+<div id="join-confirm-screen" class="hidden fixed inset-0 bg-slate-900 z-50 flex flex-col">
+  <div class="brand-gradient px-5 pt-12 pb-8 text-center">
+    <div class="text-4xl mb-2">⚡</div>
+    <div class="text-lg font-black tracking-wide text-white">WEFLOWZ</div>
+  </div>
+  <div class="mx-4 -mt-4 bg-slate-800 rounded-2xl px-5 py-4 shadow-xl border border-white/10 mb-5">
+    <div class="flex items-center gap-3">
+      <div class="text-3xl">🏆</div>
+      <div>
+        <div class="font-bold text-slate-100" id="confirm-game-title">טוען...</div>
+        <div class="text-xs text-slate-400" id="confirm-game-prize"></div>
+      </div>
+    </div>
+  </div>
+  <div class="flex-1 flex flex-col items-center justify-center px-6">
+    <div class="text-6xl mb-4">👋</div>
+    <h2 class="text-xl font-bold mb-2 text-center">שלום, <span id="confirm-player-name"></span>!</h2>
+    <p class="text-slate-400 text-sm mb-8 text-center">רוצה להצטרף למשחק?</p>
+    <button onclick="confirmJoin()" class="w-full max-w-xs brand-gradient py-4 rounded-xl font-bold text-base shadow-lg mb-3">הצטרף למשחק ▶</button>
+    <button onclick="window.location.href='/'" class="w-full max-w-xs text-slate-400 text-sm py-3">חזרה לדף הבית</button>
+  </div>
+</div>
+
+<!-- Main game -->
+<div id="game-screen" class="hidden fixed inset-0 flex flex-col overflow-hidden">
+  <!-- Header -->
+  <div class="brand-gradient px-4 py-3 flex items-center justify-between shadow-lg">
+    <div>
+      <div class="text-xs text-white/60 font-medium">WEFLOWZ</div>
+      <div class="font-bold text-sm text-white" id="g-title"></div>
+    </div>
+    <div class="flex items-center gap-3">
+      <img id="g-sponsor-logo" src="" alt="" class="hidden h-7 object-contain rounded opacity-90">
+      <div class="text-xs text-white/70"><span id="g-participants">0</span> משתתפים</div>
+      <div class="bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg font-bold">🏅 <span id="g-score">0</span></div>
+    </div>
+  </div>
+
+  <!-- Pending approval screen -->
+  <div id="screen-pending" class="hidden flex-1 flex flex-col items-center justify-center p-6 fadein">
+    <div class="text-7xl mb-5">🚪</div>
+    <h2 class="text-xl font-bold mb-2 text-center">ממתין לאישור המנהל</h2>
+    <p class="text-slate-400 text-sm mb-6 text-center">בקשתך נקלטה. המנהל יאשר את כניסתך בקרוב.</p>
+    <div class="flex gap-2 mb-2">
+      <div class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay:0ms"></div>
+      <div class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay:150ms"></div>
+      <div class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay:300ms"></div>
+    </div>
+    <div class="mt-6 text-slate-500 text-xs">שחקן: <span class="text-slate-300" id="pending-player-name"></span></div>
+  </div>
+
+  <!-- Waiting screen -->
+  <div id="screen-waiting" class="hidden flex-1 flex flex-col items-center justify-center p-6 fadein">
+    <div class="text-7xl mb-5 animate-bounce">⏳</div>
+    <h2 class="text-2xl font-bold mb-2 text-center" id="w-title"></h2>
+    <p class="text-slate-400 text-sm mb-8 text-center">המארח יתחיל את המשחק בקרוב...</p>
+    <div class="bg-slate-800 rounded-2xl px-8 py-5 text-center border border-slate-700 mb-4">
+      <div class="text-4xl font-black text-indigo-400" id="w-participants">0</div>
+      <div class="text-sm text-slate-400 mt-1">משתתפים מחוברים</div>
+    </div>
+    <div class="text-yellow-400 text-sm font-medium">🏆 <span id="w-prize"></span></div>
+    <div class="mt-4 text-slate-500 text-xs">שחקן: <span class="text-slate-300" id="w-player-name"></span></div>
+  </div>
+
+  <!-- Question screen -->
+  <div id="screen-question" class="hidden flex-1 flex flex-col p-4 fadein overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-sm text-slate-400">שאלה <span id="q-num">1</span>/<span id="q-total">1</span></div>
+      <div class="relative w-14 h-14">
+        <svg class="w-14 h-14" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#1e293b" stroke-width="8"/>
+          <circle id="timer-ring" cx="50" cy="50" r="45" fill="none" stroke="#6366f1" stroke-width="8"
+            stroke-dasharray="283" stroke-dashoffset="0" class="timer-ring" style="transition:stroke-dashoffset 1s linear"/>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center font-bold text-lg" id="timer-text">20</div>
+      </div>
+    </div>
+    <div class="bg-slate-800 rounded-2xl p-5 mb-5 shadow-lg border border-slate-700 flex-none">
+      <p class="text-lg font-bold leading-relaxed text-center" id="q-text"></p>
+    </div>
+    <div class="grid grid-cols-1 gap-3 flex-1" id="q-opts"></div>
+  </div>
+
+  <!-- Answer result -->
+  <div id="screen-answer-result" class="hidden flex-1 flex flex-col items-center justify-center p-6 fadein">
+    <div class="text-8xl mb-4" id="ar-emoji">✅</div>
+    <h2 class="text-2xl font-bold mb-2" id="ar-title">נכון!</h2>
+    <p class="text-slate-400 text-sm mb-6 text-center" id="ar-correct-text"></p>
+    <div class="bg-slate-800 rounded-2xl px-8 py-5 text-center border border-slate-700">
+      <div class="text-xs text-slate-400 mb-1">הניקוד שלי</div>
+      <div class="text-4xl font-black text-indigo-400" id="ar-score">0</div>
+    </div>
+  </div>
+
+  <!-- End screen (fireworks) -->
+  <div id="screen-end" class="hidden flex-1 flex flex-col items-center justify-center p-6 fadein relative overflow-y-auto">
+    <div id="fireworks-container"></div>
+    <div class="text-7xl mb-3 spin-slow">🎉</div>
+    <h2 class="text-2xl font-bold mb-1">המשחק הסתיים!</h2>
+    <p class="text-slate-400 text-sm mb-3">תודה על ההשתתפות</p>
+    <img id="end-sponsor-logo" src="" alt="" class="hidden h-10 object-contain mb-4 opacity-80 rounded">
+    <div id="end-winner" class="winner-glow bg-yellow-500/20 border-2 border-yellow-500/60 rounded-2xl px-8 py-5 text-center mb-4 w-full max-w-xs">
+      <div class="text-3xl mb-1">🥇</div>
+      <div class="text-sm text-yellow-400 mb-1">המנצח/ת</div>
+      <div class="text-2xl font-black text-yellow-300" id="end-winner-name">—</div>
+    </div>
+    <div class="bg-slate-800 rounded-xl px-6 py-4 text-center mb-3 border border-slate-700 w-full max-w-xs">
+      <div class="text-xs text-slate-400 mb-1">🏆 הפרס</div>
+      <div class="text-base font-bold text-yellow-400" id="end-prize"></div>
+    </div>
+    <div class="bg-slate-800/60 rounded-xl px-6 py-3 text-center mb-6 border border-slate-700/50 w-full max-w-xs">
+      <div class="text-xs text-slate-400 mb-0.5">הניקוד שלי</div>
+      <div class="text-3xl font-black text-indigo-300" id="end-my-score">0</div>
+    </div>
+    <div id="end-my-rank" class="text-center font-bold text-sm text-indigo-300 mb-4"></div>
+    <div id="end-leaderboard" class="w-full max-w-xs space-y-2 mb-6"></div>
+    <button onclick="window.location.href='/'" class="brand-gradient text-white font-bold px-8 py-3 rounded-xl shadow-lg text-sm transition hover:opacity-90">כניסה ל-WEFLOWZ ←</button>
+  </div>
+
+  <!-- Disabled screen -->
+  <div id="screen-disabled" class="hidden flex-1 flex flex-col items-center justify-center p-6 fadein">
+    <div class="text-6xl mb-4">🔒</div>
+    <h2 class="text-xl font-bold mb-2">המשחק הסתיים</h2>
+    <p class="text-slate-400 text-sm mb-6">תודה על השתתפותך!</p>
+    <button onclick="window.location.href='/'" class="brand-gradient text-white font-bold px-6 py-3 rounded-xl text-sm">כניסה ל-WEFLOWZ ←</button>
+  </div>
+</div>
+
+<!-- Sponsor splash modal — full screen -->
+<div id="sponsor-splash" class="hidden fixed inset-0 z-50 fadein" style="background:#0f172a;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;">
+  <div style="width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;">
+    <!-- שורת לוגואים: דמות + לוגו חסות זה לצד זה -->
+    <div id="splash-logos-row" style="display:none;justify-content:center;align-items:flex-end;gap:0;margin-bottom:20px;width:100%">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1">
+        <img id="splash-sponsor-logo" src="" alt="" style="width:110px;height:110px;object-fit:contain;background:transparent;border-radius:16px">
+        <span style="font-size:11px;color:#94a3b8;letter-spacing:.08em">חסות</span>
+      </div>
+      <div style="width:1px;height:80px;background:rgba(255,255,255,0.12);flex-shrink:0;margin-bottom:24px"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1">
+        <img id="splash-character" src="" alt="" style="width:130px;height:130px;background:transparent;object-fit:contain;filter:drop-shadow(0 4px 16px rgba(99,102,241,0.5))">
+        <span style="font-size:11px;color:#94a3b8;letter-spacing:.08em">מארח</span>
+      </div>
+    </div>
+    <!-- fallback: רק דמות -->
+    <div id="splash-char-only" style="display:none;justify-content:center;margin-bottom:20px">
+      <img id="splash-character-only" src="" alt="" style="width:150px;height:150px;background:transparent;object-fit:contain;filter:drop-shadow(0 4px 16px rgba(99,102,241,0.5))">
+    </div>
+    <!-- fallback: רק לוגו חסות -->
+    <div id="splash-logo-only" style="display:none;justify-content:center;align-items:center;margin-bottom:20px">
+      <img id="splash-sponsor-logo-only" src="" alt="" style="width:120px;height:120px;object-fit:contain;background:transparent;border-radius:18px">
+    </div>
+    <div id="splash-emoji-wrap" style="font-size:56px;margin-bottom:12px">🎯</div>
+    <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">בחסות</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:8px;line-height:1.2" id="splash-sponsor-name"></div>
+    <div style="font-size:16px;font-weight:700;color:#818cf8;margin-bottom:10px" id="splash-game-title"></div>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin-bottom:20px" id="splash-sponsor-text"></p>
+    <div id="splash-prize-row" class="hidden" style="background:rgba(234,179,8,0.15);border:1px solid rgba(234,179,8,0.3);border-radius:14px;padding:12px 20px;margin-bottom:20px;width:100%">
+      <div style="font-size:11px;color:#fbbf24">🏆 פרס</div>
+      <div style="font-weight:700;color:#fde68a;font-size:15px" id="splash-prize"></div>
+    </div>
+    <button onclick="closeSponsorSplash()" style="width:100%;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:18px;padding:18px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,0.4)">בואו נשחק! ▶</button>
+  </div>
+</div>
+
+<!-- Floating character overlay (shown during game) -->
+<img id="game-character-float" src="" alt="" class="hidden fixed bottom-0 right-3 pointer-events-none z-20" style="width:90px;height:auto;background:transparent;filter:drop-shadow(0 -2px 8px rgba(0,0,0,0.4))">
+
+<script>
+const gameCode = location.pathname.split('/').pop().toUpperCase();
+let currentUser = null;
+let currentGroup = null;
+let myScore = 0;
+let gameId = null;
+let pollingInterval = null;
+let lastQuestionId = null;
+let lastGameStatus = null;
+let answerSubmitted = false;
+let timerInterval = null;
+let timerStart = null;
+
+// Load existing session
+try {
+  const s = JSON.parse(localStorage.getItem('ofl_session') || 'null');
+  if (s && s.user && s.group) { currentUser = s.user; currentGroup = s.group; }
+} catch(e) {}
+
+// זיהוי מקור כניסה
+function _detectJoinSource() {
+  const ref = document.referrer || '';
+  if (ref.includes('/inbox') || ref.includes('inbox')) return 'inbox';
+  if (ref.includes('wa.me') || ref.includes('whatsapp')) return 'whatsapp';
+  if (ref.includes('t.me') || ref.includes('telegram')) return 'telegram';
+  if (ref.includes('oneflowlife') || ref.includes(location.hostname)) return 'direct-internal';
+  if (ref) return 'external';
+  // ניסיון לקרוא פרמטר UTM מה-URL
+  const utm = new URLSearchParams(location.search).get('src') || new URLSearchParams(location.search).get('utm_source');
+  if (utm) return utm;
+  return 'direct';
+}
+
+const isPreviewMode = new URLSearchParams(location.search).get('preview') === '1';
+
+window.onload = async () => {
+  const stateRes = await fetch(`/api/live-games/${gameCode}/state`).catch(() => null);
+  if (!stateRes || !stateRes.ok) { showDisabledDirect(); return; }
+  const state = await stateRes.json();
+
+  document.getElementById('auth-game-title').textContent = state.title || 'משחק טריוויה';
+  document.getElementById('auth-game-prize').textContent = state.prize ? `🏆 פרס: ${state.prize}` : '';
+
+  if (state.status === 'disabled' || state.status === 'ended') { showDisabledDirect(); return; }
+
+  // מצב תצוגה מוקדמת מ-SA — לא מצטרפים
+  if (isPreviewMode) {
+    _applyGameAssets(state);
+    document.getElementById('game-screen').classList.remove('hidden');
+    document.getElementById('g-title').textContent = state.title || '';
+    showScreen('waiting');
+    document.getElementById('w-title').textContent = state.title || '';
+    document.getElementById('w-prize').textContent = state.prize || '';
+    // הצג splash אם יש נותן חסות
+    if (state.sponsor_name || state.sponsor_logo || state.character_image) {
+      showSponsorSplash(state);
+    }
+    pollingInterval = setInterval(pollState, 2000);
+    return;
+  }
+
+  if (currentUser) {
+    // מציג מסך אישור — לא מצטרפים אוטומטית
+    document.getElementById('confirm-game-title').textContent = state.title || 'משחק טריוויה';
+    document.getElementById('confirm-game-prize').textContent = state.prize ? `🏆 פרס: ${state.prize}` : '';
+    document.getElementById('confirm-player-name').textContent = currentUser.nickname || currentUser.first_name || 'שחקן';
+    window._pendingGameState = state;
+    document.getElementById('join-confirm-screen').classList.remove('hidden');
+    return;
+  }
+
+  document.getElementById('auth-screen').classList.remove('hidden');
+};
+
+function showDisabledDirect() {
+  document.getElementById('game-screen').classList.remove('hidden');
+  showScreen('disabled');
+}
+
+function showAuthTab(tab) {
+  document.getElementById('auth-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('auth-register').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('tab-login').className = tab === 'login'
+    ? 'flex-1 py-2.5 rounded-lg text-sm font-bold bg-indigo-600 text-white transition'
+    : 'flex-1 py-2.5 rounded-lg text-sm font-medium text-slate-400 transition';
+  document.getElementById('tab-register').className = tab === 'register'
+    ? 'flex-1 py-2.5 rounded-lg text-sm font-bold bg-indigo-600 text-white transition'
+    : 'flex-1 py-2.5 rounded-lg text-sm font-medium text-slate-400 transition';
+}
+
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg; el.classList.remove('hidden');
+}
+
+async function doLogin() {
+  const groupCode = document.getElementById('lg-code').value.trim();
+  const nickname = document.getElementById('lg-nick').value.trim();
+  const password = document.getElementById('lg-pass').value.trim();
+  if (!groupCode || !nickname || !password) return showAuthErr('יש למלא את כל השדות');
+  const r = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ groupCode, nickname, password }) });
+  const data = await r.json();
+  if (!data.success) return showAuthErr(data.error || 'שגיאת התחברות');
+  currentUser = data.user; currentGroup = data.group;
+  localStorage.setItem('ofl_session', JSON.stringify({ user: data.user, group: data.group }));
+  document.getElementById('auth-screen').classList.add('hidden');
+  const stateRes = await fetch(`/api/live-games/${gameCode}/state`);
+  await joinAndStart(await stateRes.json());
+}
+
+async function doRegister() {
+  const firstName = document.getElementById('rg-name').value.trim();
+  const lastName = document.getElementById('rg-family').value.trim();
+  const groupName = document.getElementById('rg-group-name').value.trim();
+  const email = document.getElementById('rg-email').value.trim();
+  const city = document.getElementById('rg-city').value.trim();
+  const phone = document.getElementById('rg-phone').value.trim();
+  const birthYear = document.getElementById('rg-year').value.trim();
+  const password = document.getElementById('rg-pass').value.trim();
+  const tos = document.getElementById('rg-tos').checked;
+  if (!firstName || !lastName || !groupName || !email || !city || !phone || !birthYear || !password)
+    return showAuthErr('יש למלא את כל השדות המסומנים *');
+  if (password.length < 4) return showAuthErr('סיסמה חייבת להיות לפחות 4 תווים');
+  if (!tos) return showAuthErr('יש לאשר את תנאי השימוש');
+  const r = await fetch('/api/groups', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      type: 'FAMILY',
+      groupName,
+      adminEmail: email,
+      adminNickname: `${firstName} ${lastName}`,
+      firstName, lastName, password, phone,
+      city,
+      birthYear: parseInt(birthYear),
+      registrationSource: `game:${gameCode}`
+    })
+  });
+  const data = await r.json();
+  if (!data.success) return showAuthErr(data.error || 'שגיאת הרשמה');
+  currentUser = data.user; currentGroup = data.group;
+  localStorage.setItem('ofl_session', JSON.stringify({ user: data.user, group: data.group }));
+  document.getElementById('auth-screen').classList.add('hidden');
+  const stateRes = await fetch(`/api/live-games/${gameCode}/state`);
+  await joinAndStart(await stateRes.json());
+}
+
+let myApproved = false;
+let sponsorShown = false;
+let lastNotifySentAt = null;
+
+async function confirmJoin() {
+  document.getElementById('join-confirm-screen').classList.add('hidden');
+  await joinAndStart(window._pendingGameState || {});
+}
+
+async function joinAndStart(state) {
+  document.getElementById('game-screen').classList.remove('hidden');
+  document.getElementById('g-title').textContent = state.title || '';
+  document.getElementById('w-title').textContent = state.title || '';
+  document.getElementById('w-prize').textContent = state.prize || '';
+  document.getElementById('w-player-name').textContent = currentUser?.nickname || currentUser?.first_name || '';
+  document.getElementById('pending-player-name').textContent = currentUser?.nickname || currentUser?.first_name || '';
+  document.getElementById('end-prize').textContent = state.prize || '';
+
+  const joinRes = await fetch(`/api/live-games/${gameCode}/join`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ userId: currentUser?.id, displayName: currentUser?.nickname || currentUser?.first_name || 'שחקן', groupId: currentGroup?.id || null, joinSource: _detectJoinSource() })
+  });
+  const joinData = await joinRes.json();
+  myApproved = joinData.approved || false;
+
+  // Show sponsor splash if not yet shown
+  if (!sponsorShown && (state.sponsor_name || state.sponsor_text || state.sponsor_logo || state.character_image)) {
+    showSponsorSplash(state);
+    // Polling starts after splash is closed
+  } else {
+    renderState(state);
+    pollingInterval = setInterval(pollState, 1000);
+  }
+}
+
+function showSponsorSplash(state) {
+  sponsorShown = true;
+  document.getElementById('splash-sponsor-name').textContent = state.sponsor_name || '';
+  document.getElementById('splash-game-title').textContent = state.title || '';
+  document.getElementById('splash-sponsor-text').textContent = state.sponsor_text || '';
+  if (state.prize) {
+    document.getElementById('splash-prize').textContent = state.prize;
+    document.getElementById('splash-prize-row').style.display = 'block';
+  }
+  const hasLogo = !!state.sponsor_logo;
+  const hasChar = !!state.character_image;
+  if (hasLogo || hasChar) {
+    document.getElementById('splash-emoji-wrap').style.display = 'none';
+  }
+  if (hasLogo && hasChar) {
+    // שניהם יחד — שורה אחת
+    document.getElementById('splash-character').src = state.character_image;
+    document.getElementById('splash-sponsor-logo').src = state.sponsor_logo;
+    document.getElementById('splash-logos-row').style.display = 'flex';
+  } else if (hasChar) {
+    document.getElementById('splash-character-only').src = state.character_image;
+    document.getElementById('splash-char-only').style.display = 'flex';
+  } else if (hasLogo) {
+    document.getElementById('splash-sponsor-logo-only').src = state.sponsor_logo;
+    document.getElementById('splash-logo-only').style.display = 'flex';
+  }
+  document.getElementById('sponsor-splash').style.display = 'flex';
+}
+
+function closeSponsorSplash() {
+  document.getElementById('sponsor-splash').style.display = 'none';
+  fetch(`/api/live-games/${gameCode}/state?userId=${currentUser?.id || ''}`).then(r=>r.json()).then(state => {
+    myApproved = state.my_approved ?? myApproved;
+    renderState(state);
+    pollingInterval = setInterval(pollState, 1000);
+  });
+}
+
+async function pollState() {
+  try {
+    const uid = currentUser?.id ? `?userId=${currentUser.id}` : '';
+    const r = await fetch(`/api/live-games/${gameCode}/state${uid}`);
+    if (!r.ok) return;
+    const state = await r.json();
+    if (state.game_id) gameId = state.game_id;
+    myApproved = state.my_approved ?? myApproved;
+    // detect new "game starting" notification from admin
+    if (state.notify_sent_at && state.notify_sent_at !== lastNotifySentAt) {
+      lastNotifySentAt = state.notify_sent_at;
+      showGameToast('⏰ המשחק עומד להתחיל! התכוננו...');
+    }
+    renderState(state);
+  } catch(e) {}
+}
+
+function _applyGameAssets(state) {
+  if (state.sponsor_logo) {
+    const hLogo = document.getElementById('g-sponsor-logo');
+    if (hLogo) { hLogo.src = state.sponsor_logo; hLogo.style.display = 'inline-block'; }
+    const eLogo = document.getElementById('end-sponsor-logo');
+    if (eLogo) { eLogo.src = state.sponsor_logo; eLogo.style.display = 'block'; }
+  }
+  if (state.character_image) {
+    const cf = document.getElementById('game-character-float');
+    if (cf) { cf.src = state.character_image; cf.style.display = 'block'; }
+  }
+}
+
+function renderState(state) {
+  _applyGameAssets(state);
+  document.getElementById('g-participants').textContent = state.participants_count || 0;
+  document.getElementById('w-participants').textContent = state.participants_count || 0;
+  document.getElementById('g-score').textContent = myScore;
+
+  if (state.status === 'disabled') { clearInterval(pollingInterval); showScreen('disabled'); return; }
+  if (state.status === 'ended') { clearInterval(pollingInterval); showEndScreen(state); return; }
+
+  // כשהמשחק עובר מסטטוס אחר ל-'active' — מאפסים lastQuestionId כדי שהשאלה תוצג תמיד
+  if (lastGameStatus !== 'active' && state.status === 'active') {
+    lastQuestionId = null;
+    answerSubmitted = false;
+  }
+  lastGameStatus = state.status;
+
+  // Waiting for approval (preview mode bypasses this check)
+  if (!myApproved && !isPreviewMode) { showScreen('pending'); return; }
+
+  if (state.status === 'waiting') { showScreen('waiting'); return; }
+  if (state.status === 'active') {
+    if (state.current_question) {
+      const q = state.current_question;
+      if (q.id !== lastQuestionId) {
+        lastQuestionId = q.id;
+        answerSubmitted = false;
+        showQuestion(q, state.current_question_index, state.total_questions);
+      }
+    } else {
+      // active אבל עדיין אין שאלה זמינה — ממשיכים להמתין
+      showScreen('waiting');
+    }
+  }
+}
+
+function showScreen(name) {
+  ['pending','waiting','question','answer-result','end','disabled'].forEach(s =>
+    document.getElementById(`screen-${s}`).classList.add('hidden'));
+  document.getElementById(`screen-${name}`).classList.remove('hidden');
+}
+
+function showQuestion(q, idx, total) {
+  showScreen('question');
+  document.getElementById('q-num').textContent = idx + 1;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('q-text').textContent = q.question;
+  const optsEl = document.getElementById('q-opts');
+  optsEl.innerHTML = '';
+  const opts = Array.isArray(q.opts) ? q.opts : JSON.parse(q.opts);
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn opt-colors w-full text-right px-5 py-4 rounded-xl text-sm font-medium';
+    btn.textContent = opt;
+    btn.onclick = () => submitAnswer(q.id, i, btn, opts, q.correct_index, q.time_seconds);
+    optsEl.appendChild(btn);
+  });
+  startTimer(q.time_seconds || 20, q.id, opts, q.correct_index);
+}
+
+function startTimer(seconds, questionId, opts, correctIndex) {
+  clearInterval(timerInterval);
+  const ring = document.getElementById('timer-ring');
+  const text = document.getElementById('timer-text');
+  let remaining = seconds;
+  timerStart = Date.now();
+  ring.style.strokeDashoffset = '0';
+  ring.style.stroke = '#6366f1';
+  timerInterval = setInterval(() => {
+    remaining--;
+    text.textContent = remaining;
+    ring.style.strokeDashoffset = (283 * (seconds - remaining) / seconds).toFixed(1);
+    if (remaining <= 5) ring.style.stroke = '#ef4444';
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      if (!answerSubmitted) {
+        answerSubmitted = true;
+        document.querySelectorAll('#q-opts .opt-btn').forEach(b => b.disabled = true);
+        // שולחים בקשת תשובה עם null כדי לקבל את correct_index מהשרת
+        fetch(`/api/live-games/${gameCode}/answer`, {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ userId: currentUser?.id, questionId, answerIndex: -1, responseTimeMs: seconds * 1000 })
+        }).then(r => r.json()).then(data => {
+          const idx = data.correct_index;
+          document.querySelectorAll('#q-opts .opt-btn').forEach((b, i) => { if (i === idx) b.classList.add('correct'); });
+          setTimeout(() => showAnswerResult(false, idx != null ? opts[idx] : null), 1200);
+        }).catch(() => setTimeout(() => showAnswerResult(false, null), 1200));
+      }
+    }
+  }, 1000);
+}
+
+function submitAnswer(questionId, answerIndex, btn, opts, correctIndex, timeSec) {
+  if (answerSubmitted) return;
+  answerSubmitted = true;
+  clearInterval(timerInterval);
+  const responseTimeMs = Date.now() - (timerStart || Date.now());
+
+  // פידבק מיידי — לפני תשובת השרת
+  document.querySelectorAll('#q-opts .opt-btn').forEach(b => { b.disabled = true; });
+  btn.style.opacity = '0.7';
+  btn.style.borderColor = '#818cf8';
+
+  fetch(`/api/live-games/${gameCode}/answer`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ userId: currentUser?.id, questionId, answerIndex, responseTimeMs })
+  }).then(r => r.json()).then(data => {
+    const serverCorrectIdx = data.correct_index ?? correctIndex;
+    btn.style.opacity = '';
+    btn.style.borderColor = '';
+    document.querySelectorAll('#q-opts .opt-btn').forEach((b, i) => {
+      if (i === serverCorrectIdx) b.classList.add('correct');
+      else if (i === answerIndex && !data.is_correct) b.classList.add('wrong');
+    });
+    if (data.is_correct) {
+      const ts = timeSec || 20;
+      const speed = Math.max(0, ts * 1000 - responseTimeMs);
+      myScore += Math.round(100 + (speed / (ts * 1000)) * 900);
+      document.getElementById('g-score').textContent = myScore;
+    }
+    setTimeout(() => showAnswerResult(data.is_correct, opts[serverCorrectIdx]), 1300);
+  }).catch(() => {
+    // גיבוי: שגיאת רשת — הצג לפי correct_index מקומי
+    document.querySelectorAll('#q-opts .opt-btn').forEach((b, i) => {
+      if (i === correctIndex) b.classList.add('correct');
+      else if (i === answerIndex) b.classList.add('wrong');
+    });
+    setTimeout(() => showAnswerResult(answerIndex === correctIndex, opts[correctIndex]), 1300);
+  });
+}
+
+function showAnswerResult(isCorrect, correctAnswer) {
+  showScreen('answer-result');
+  document.getElementById('ar-emoji').textContent = isCorrect ? '✅' : '❌';
+  document.getElementById('ar-title').textContent = isCorrect ? 'נכון! כל הכבוד!' : 'לא נכון...';
+  const correctEl = document.getElementById('ar-correct-text');
+  correctEl.textContent = correctAnswer ? `התשובה הנכונה: ${correctAnswer}` : 'הזמן נגמר';
+  document.getElementById('ar-score').textContent = myScore;
+}
+
+async function showEndScreen(state) {
+  showScreen('end');
+  document.getElementById('end-my-score').textContent = myScore;
+  document.getElementById('end-prize').textContent = state.prize || '';
+  launchFireworks();
+  // Load leaderboard
+  try {
+    const r = await fetch(`/api/live-games/${gameId || state.game_id}/leaderboard`);
+    const d = await r.json();
+    if (d.leaderboard && d.leaderboard.length) {
+      const winner = d.leaderboard[0];
+      document.getElementById('end-winner-name').textContent = winner.display_name || winner.nickname || '—';
+      const medals = ['🥇','🥈','🥉'];
+      const myUserId = currentUser?.id;
+      // מציאת דירוג השחקן הנוכחי לפי user_id
+      const myRank = myUserId ? d.leaderboard.findIndex(p => p.user_id && String(p.user_id) === String(myUserId)) : -1;
+      // חיווי מיקום אישי
+      const myRankEl = document.getElementById('end-my-rank');
+      if (myRankEl) {
+        if (myRank === 0) {
+          myRankEl.textContent = '🏆 אתה הזוכה!';
+          myRankEl.className = 'text-center font-black text-xl text-yellow-300 mb-4';
+        } else if (myRank > 0) {
+          myRankEl.textContent = `📍 מקום ${myRank + 1} מתוך ${d.leaderboard.length}`;
+          myRankEl.className = 'text-center font-bold text-sm text-indigo-300 mb-4';
+        } else {
+          myRankEl.textContent = '';
+        }
+      }
+      const lbEl = document.getElementById('end-leaderboard');
+      lbEl.innerHTML = d.leaderboard.slice(0,5).map((p,i) => {
+        const isMe = myUserId && p.user_id && String(p.user_id) === String(myUserId);
+        return `
+        <div class="flex items-center gap-3 rounded-xl px-3 py-2 ${isMe ? 'bg-indigo-700/60 border border-indigo-400/60 ring-1 ring-indigo-400' : 'bg-slate-800/80'}">
+          <span class="text-base w-6 text-center">${medals[i] || (i+1)}</span>
+          <span class="flex-1 text-sm ${isMe ? 'font-bold text-white' : ''}">${p.display_name || p.nickname}${isMe ? ' ← אתה' : ''}</span>
+          <span class="text-indigo-300 font-bold tabular-nums text-sm">${(p.score||0).toLocaleString()}</span>
+        </div>`;
+      }).join('');
+    }
+  } catch(e) {}
+  // redirect to home after 15 seconds
+  setTimeout(() => { window.location.href = '/'; }, 15000);
+}
+
+function showGameToast(msg) {
+  const el = document.createElement('div');
+  el.className = 'game-toast fixed top-4 right-4 left-4 z-[999] bg-amber-500 text-slate-900 font-bold text-center py-4 px-5 rounded-2xl shadow-2xl text-sm';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 5000);
+}
+
+function launchFireworks() {
+  const emojis = ['🎆','🎇','✨','🌟','💫','🎊','🎉'];
+  const container = document.getElementById('fireworks-container');
+  let count = 0;
+  const interval = setInterval(() => {
+    if (count++ > 20) { clearInterval(interval); return; }
+    const fw = document.createElement('div');
+    fw.className = 'firework';
+    fw.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    fw.style.left = Math.random() * 100 + 'vw';
+    fw.style.top = Math.random() * 80 + 'vh';
+    fw.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+    container.appendChild(fw);
+    setTimeout(() => fw.remove(), 1500);
+  }, 300);
+}
+</script>
+</body>
+</html>
