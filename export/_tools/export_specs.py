@@ -124,7 +124,7 @@ if 'user_collections' in tables:
 
 # ═══════════════ E. SHUKA ═══════════════
 export_table('community_campaigns', mask_extra={'created_by_manager_id': 'mgr'})
-for t in [ 'community_campaign_products', 'community_campaign_requests']:
+for t in ['community_campaign_businesses', 'community_campaign_products', 'community_campaign_requests']:
     export_table(t)
 if has('store_orders', 'campaign_id'):
     export_sql('stats_store_orders_by_campaign', """SELECT campaign_id, COUNT(*) AS orders, COALESCE(SUM(total_amount),0) AS revenue,

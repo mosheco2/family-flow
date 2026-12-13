@@ -89,7 +89,7 @@ DATA_URI = re.compile(r'data:(image/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)'
 EXT = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/bmp': 'bmp'}
 MAGIC = [(b'\x89PNG', 'png'), (b'\xff\xd8\xff', 'jpg'), (b'GIF8', 'gif'), (b'RIFF', 'webp'), (b'<svg', 'svg'), (b'<?xml', 'svg')]
 URL_RE = re.compile(r'''(https?://[^\s"'<>)]+|(?<=["'(\s])/uploads/[^\s"'<>)]+|^/uploads/[^\s"'<>)]+|(?<=["'(\s])/kol-haam-assets/[^\s"'<>)]+|^/kol-haam-assets/[^\s"'<>)]+|(?<=["'(\s])/games/assets/[^\s"'<>)]+|^/games/assets/[^\s"'<>)]+)''')
-IMG_URL = re.compile(r'(res\.cloudinary\.com|\.(png|jpe?g|gif|webp|svg|avif)(\?|$)|/uploads/|/games/assets/|/kol-haam-assets/)', re.I)
+IMG_URL = re.compile(r'(res\.cloudinary\.com|images\.unsplash\.com|plus\.unsplash\.com|\.(png|jpe?g|gif|webp|svg|avif)(\?|$)|/uploads/|/games/assets/|/kol-haam-assets/)', re.I)
 remote_refs = []   # {url, table, column, row_id}
 media_count = {}
 

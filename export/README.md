@@ -72,7 +72,7 @@ _יתמלא אוטומטית אחרי ריצת ייצוא המסד._
 
 ## 5. פירוט לפי סעיף
 
-**א. משחקים:** `db/games_catalog.json` (כל השורות, כולל לא פעילות; דמויות base64 נשמרו ב-`media/games_catalog/`), `db/games_global_config.json`. מ-`game_sessions`, `game_assignments` ו-`kid_free_play_log` יוצאה רק סטטיסטיקה: `stats_games_by_game.json` (סבבים, שחקנים ייחודיים, FLW, הקצאות וימי משחק חופשי לכל משחק), `stats_games_by_subject.json`, ו-`stats_game_sessions_orphans.json` (סשנים של משחק שנמחק).
+**א. משחקים:** `db/games_catalog.json` (כל השורות, כולל לא פעילות; אין דמויות base64 במסד: `character_url` נשאר כמו שהוא (ריק או כתובת/נתיב), וכתובות תמונה מופיעות ב-`media/_remote_urls.json`), `db/games_global_config.json`. מ-`game_sessions`, `game_assignments` ו-`kid_free_play_log` יוצאה רק סטטיסטיקה: `stats_games_by_game.json` (סבבים, שחקנים ייחודיים, FLW, הקצאות וימי משחק חופשי לכל משחק), `stats_games_by_subject.json`, ו-`stats_game_sessions_orphans.json` (סשנים של משחק שנמחק).
 
 **ב. ארנק FLW לילד:** `db/flw_kid_config_defaults.json` (ברירות מחדל של העמודות) ו-`constants.json` → `flw_kid` (חוקים). לא יצאה אף שורת משתמש. `flw_kid_config_global_rows` יוצא רק אם קיימות שורות בלי משפחה וילד. דירוגים ודיווחים של קווסטים: `stats_quest_library_ratings_reports.json`.
 
@@ -80,7 +80,7 @@ _יתמלא אוטומטית אחרי ריצת ייצוא המסד._
 
 **ד. קול העם:** כל הטבלאות שביקשת. `author_profiles.json` כולל מזהה מוסווה, `author_display_name`, תג, מונים, ומספר פריטים ופרסומים. bio, אווטאר ושער לא יוצאו. `content_comments.json` כולל טקסט, היררכיה (`parent_comment_id`), `is_hidden`, `is_solution`, וכותב מוסווה. לתגובות, שמירות והצבעות יש רק מונים: `stats_content_reactions|saves|solution_votes.json`. `content_reports.json` כולל רק סטטוס PENDING, ורק סיבה, פריט/תגובה ותאריך. האוספים: רק ציבוריים. הקבועים, ספי המודרציה, מכסת ה-AI, ההודעות, הפרומפטים והקטגוריות נמצאים ב-`constants.json` → `kol_haam`.
 
-**ה. שוקה:** 4 טבלאות הקמפיינים במלואן. מ-`store_orders` יצאו רק `stats_store_orders_by_campaign.json` (הזמנות, מחזור, מספר עסקים, תאריכים) ו-`..._by_campaign_status.json`. `docs/test-checklist-shuka.md` נמצא ב-`files/docs/`.
+**ה. שוקה:** 4 טבלאות הקמפיינים במלואן (`community_campaigns`, `community_campaign_businesses`, `community_campaign_products`, `community_campaign_requests`; `business_group_id` מוסווה ל-`fam_`). מ-`store_orders` יצאו רק `stats_store_orders_by_campaign.json` (הזמנות, מחזור, מספר עסקים, תאריכים) ו-`..._by_campaign_status.json`. `docs/test-checklist-shuka.md` נמצא ב-`files/docs/`.
 
 ## 6. מה לא נמצא, לא יוצא, או דורש תשומת לב
 
@@ -109,7 +109,7 @@ _יתמלא אוטומטית אחרי ריצת ייצוא המסד._
 
 - `usr_NNNNN` = משתמש (`users.id`), `fam_NNNNN` = משפחה/עסק (`family_groups.id`, כולל `business_group_id`, `owner_group_id`, ו-`quest_library.community_id` שמצביע על family_groups), `mgr_NNNNN` = מנהל אזור (`community_campaigns.created_by_manager_id`).
 - כל המזהים מ-`users` ומ-`family_groups` נקראו, עורבבו בסדר אקראי (`secrets.SystemRandom`, CSPRNG) ומוספרו ברצף. לכן המספר המוסווה לא חושף את המזהה האמיתי ולא את הסדר. מזהה שמופיע בטבלה אך כבר לא קיים (שורה שנמחקה) מקבל מספר המשך.
-- המיפוי **זהה בכל הקבצים** של הריצה הזו. טבלת המיפוי נשמרה רק בתיקיית עבודה זמנית מחוץ ל-`export/` ולא נשלחת. ריצה חוזרת תייצר מיפוי חדש.
+- המיפוי **זהה בכל הקבצים** של הריצה הזו. טבלת המיפוי (`PRIVATE_mask_map.json`) נשמרה רק בתיקיית המשתמש של מי שהריץ, מחוץ לפרויקט ול-`export/`, ולא נשלחת. ריצה חוזרת תייצר מיפוי חדש.
 - **עמודות שמוסוו:** כל עמודה עם FK ל-`users` או ל-`family_groups`, וגם עמודות בלי FK ששמן מעיד על משתמש או קבוצה (user_id, author_user_id, created_by, group_id, owner_group_id וכו׳). `quiz_bundles.created_by` שומר מחרוזת: מספר → `fam_`, ערך מילולי (SYSTEM/SEED) נשמר כמו שהוא. לכל עמודה רשום ב-`_schema.json` אם היא `masked:usr|fam|mgr`.
 - **לא מוסווים:** מזהי קהילה (`communities.id`), מזהי תוכן, קטגוריות, משחקים וקמפיינים. אלה מזהים של ישויות ולא של אנשים, ונשמרו כדי שהקשרים בין הקבצים יישמרו.
 
