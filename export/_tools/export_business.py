@@ -30,6 +30,7 @@ ap.add_argument('out')
 ap.add_argument('--name'); ap.add_argument('--id', type=int)
 ap.add_argument('--inventory', action='store_true')
 ap.add_argument('--max-depth', type=int, default=3)
+ap.add_argument('--exclude', default='', help='comma-separated tables to leave out (after reviewing the inventory)')
 ap.add_argument('--manifest', action='store_true', help='only (re)write _manifest.json (SHA-256 of every file). Run after fetch_media.py')
 A = ap.parse_args()
 
@@ -102,7 +103,8 @@ EST = {r['relname']: int(r['reltuples']) for r in q("""SELECT c.relname, c.reltu
 
 INTISH = ('integer', 'bigint', 'smallint', 'character varying', 'text', 'numeric')
 GROUP_COL = re.compile(r'^(group_id|business_group_id|family_group_id|owner_group_id|business_id|family_id|biz_group_id)$', re.I)
-SECRET_TABLE = re.compile(r'(password_reset|sso_token|push_subscription|^sessions?$|^family_sessions$|^auth_|_otp$|^otp)', re.I)
+SECRET_TABLE = re.compile(r'(password_reset|sso_token|push_subscription|^sessions?$|^(family|storefront|user|login|auth)_sessions?$|^auth_|_otp$|^otp)', re.I)
+OWNER_COL = re.compile(r'^(group_id|business_group_id|biz_group_id|owner_group_id)$', re.I)
 SECRET_COL = re.compile(r'(password|passwd|pass_hash|pwd|(^|_)token($|_)|secret|api_?key|private_key|access_key|(^|_)otp($|_)|(^|_)auth($|_)|auth_token|webhook_sig|(^|_)salt($|_)|session_key|refresh_)', re.I)
 
 def lit(t): return '"' + t.replace('"', '""') + '"'
@@ -111,6 +113,7 @@ def lit(t): return '"' + t.replace('"', '""') + '"'
 cond, how, depth = {}, {}, {}
 cond['family_groups'] = f'"id" = {G}'; how['family_groups'] = 'the business row itself'; depth['family_groups'] = 0
 excluded = {}
+USER_EXCL = {x.strip() for x in A.exclude.split(',') if x.strip()}
 for t in tables:
     if t == 'family_groups': continue
     parts, why = [], []
@@ -120,8 +123,13 @@ for t in tables:
         ref = FK.get((t, n))
         if (ref and ref[0] == 'family_groups') or (ref is None and GROUP_COL.match(n)):
             parts.append(f'{lit(n)}::text = \'{G}\''); why.append(f'{n} -> family_groups' + ('' if ref else ' (by name)'))
+    # a table with an owner column (group_id / business_group_id ...) is filtered by it only; other group columns
+    # there (family_group_id, customer_group_id, member_group_id ...) point at customers / other groups
+    own = [i for i, w in enumerate(why) if OWNER_COL.match(w.split(' ')[0])]
+    if own: parts = [parts[i] for i in own]; why = [why[i] for i in own]
     if parts:
         if SECRET_TABLE.search(t): excluded[t] = 'secrets/sessions table'; continue
+        if t in USER_EXCL: excluded[t] = 'excluded by --exclude'; continue
         cond[t] = '(' + ' OR '.join(parts) + ')'; how[t] = ', '.join(why); depth[t] = 1
 
 def name_targets(t, n):
@@ -149,6 +157,7 @@ for d in range(2, A.max_depth + 1):
                 why.append(f'{n} -> {p}.{rc}' + (' (by name)' if kind == 'name-match' else ''))
         if parts:
             if SECRET_TABLE.search(t): excluded[t] = 'secrets/sessions table'; continue
+            if t in USER_EXCL: excluded[t] = 'excluded by --exclude'; continue
             added[t] = ('(' + ' OR '.join(parts) + ')', ', '.join(why))
     for t, (cnd, w) in added.items():
         cond[t] = cnd; how[t] = w; depth[t] = d
@@ -170,8 +179,10 @@ for x in inv['tables']:
     if x['rows']: print(f"{x['depth']:<6}{x['rows']:>8}  {x['table']}  ({x['linked_by']})")
 empty = [x['table'] for x in inv['tables'] if not x['rows']]
 print(f"\nlinked tables with 0 rows for this business: {len(empty)}")
-print(f"excluded (secrets): {', '.join(excluded) or '-'}")
-print(f"tables NOT linked to the business: {len(not_linked)}  (see _inventory.json)")
+print(f"excluded (secrets / --exclude): {', '.join(excluded) or '-'}")
+print(f"tables NOT linked to the business: {len(not_linked)}  (rows = all businesses together, estimate):")
+for x in sorted(not_linked, key=lambda x: -(x['estimated_rows_all_businesses'] or 0)):
+    print(f"   {x['table']}  ~{max(x['estimated_rows_all_businesses'] or 0, 0)}")
 if A.inventory:
     conn.rollback(); conn.close()
     print(f"\ninventory written to {os.path.join(OUT, '_inventory.json')} — nothing else exported."); sys.exit(0)
