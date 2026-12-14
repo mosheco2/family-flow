@@ -123,6 +123,14 @@ for t in tables:
         ref = FK.get((t, n))
         if (ref and ref[0] == 'family_groups') or (ref is None and GROUP_COL.match(n)):
             parts.append(f'{lit(n)}::text = \'{G}\''); why.append(f'{n} -> family_groups' + ('' if ref else ' (by name)'))
+    # polymorphic owner: <p>_type = 'business' AND <p>_id = G  (e.g. flow_wallets / flow_transactions entity_type+entity_id)
+    names = {c['column_name'] for c in COLS.get(t, [])}
+    for c in COLS.get(t, []):
+        n = c['column_name']
+        if n.endswith('_type') and n[:-5] + '_id' in names and c['data_type'] in ('character varying', 'text'):
+            pid = n[:-5] + '_id'
+            parts.append(f"(lower({lit(n)}) IN ('business','biz','group','business_group') AND {lit(pid)}::text = '{G}')")
+            why.append(f"{pid} -> family_groups (where {n}='business')")
     # a table with an owner column (group_id / business_group_id ...) is filtered by it only; other group columns
     # there (family_group_id, customer_group_id, member_group_id ...) point at customers / other groups
     own = [i for i, w in enumerate(why) if OWNER_COL.match(w.split(' ')[0])]
@@ -137,6 +145,7 @@ def name_targets(t, n):
     x = n[:-3]; pre = t.split('_')[0] + '_' if '_' in t else ''
     c = [pre + x + 's', pre + x + 'es', pre + x, x + 's', x + 'es', x]
     if x.endswith('y'): c += [pre + x[:-1] + 'ies', x[:-1] + 'ies']
+    if x in ('employee', 'staff', 'worker', 'member_user', 'author_user', 'created_by_user'): c.append('users')
     return [z for z in dict.fromkeys(c) if z != t]
 
 for d in range(2, A.max_depth + 1):
