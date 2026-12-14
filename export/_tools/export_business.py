@@ -127,7 +127,8 @@ for t in tables:
     names = {c['column_name'] for c in COLS.get(t, [])}
     for c in COLS.get(t, []):
         n = c['column_name']
-        if n.endswith('_type') and n[:-5] + '_id' in names and c['data_type'] in ('character varying', 'text'):
+        # only ownership-style pairs; sender_type/sender_id etc. point at users, not at the business
+        if n in ('entity_type', 'owner_type', 'target_type') and n[:-5] + '_id' in names and c['data_type'] in ('character varying', 'text'):
             pid = n[:-5] + '_id'
             parts.append(f"(lower({lit(n)}) IN ('business','biz','group','business_group') AND {lit(pid)}::text = '{G}')")
             why.append(f"{pid} -> family_groups (where {n}='business')")
