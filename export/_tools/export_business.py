@@ -105,7 +105,7 @@ INTISH = ('integer', 'bigint', 'smallint', 'character varying', 'text', 'numeric
 GROUP_COL = re.compile(r'^(group_id|business_group_id|family_group_id|owner_group_id|business_id|family_id|biz_group_id)$', re.I)
 SECRET_TABLE = re.compile(r'(password_reset|sso_token|push_subscription|^sessions?$|^(family|storefront|user|login|auth)_sessions?$|^auth_|_otp$|^otp)', re.I)
 OWNER_COL = re.compile(r'^(group_id|business_group_id|biz_group_id|owner_group_id)$', re.I)
-SECRET_COL = re.compile(r'(password|passwd|pass_hash|pwd|(^|_)token($|_)|secret|api_?key|private_key|access_key|(^|_)otp($|_)|(^|_)auth($|_)|auth_token|webhook_sig|(^|_)salt($|_)|session_key|refresh_)', re.I)
+SECRET_COL = re.compile(r'(password|passwd|pass_hash|pwd|(^|_)token($|_)|secret|api_?key|private_key|access_key|(^|_)otp($|_)|(^|_)auth($|_)|auth_token|webhook_sig|(^|_)salt($|_)|session_key|refresh_|(^|_)pin($|_)|pin_hash|_hash($|_))', re.I)
 
 def lit(t): return '"' + t.replace('"', '""') + '"'
 
