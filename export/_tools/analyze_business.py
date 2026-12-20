@@ -23,7 +23,7 @@ OUT = []; w = OUT.append
 
 PII = re.compile(r'(name|phone|mobile|tel$|email|mail|address|street|house|apartment|floor|entrance|zip|lat$|lng$|lon$|latitude|longitude|'
                  r'birth|id_number|note|comment|body|message|content|text|reply|description|instructions|avatar|photo|image|signature|ip$|user_agent|device)', re.I)
-SECRET = re.compile(r'(password|token|secret|api_?key|private|otp|salt|auth|terminal|merchant|cvv|card|join_code|invite_code|access_code)', re.I)
+SECRET = re.compile(r'(password|token|secret|api_?key|private|otp|salt|auth|terminal|merchant|cvv|card|join_code|invite_code|access_code|(^|_)pin(_|$)|hash)', re.I)
 TS = re.compile(r'(_at$|_date$|^date$|_time$|^created|^updated|last_seen|_on$)', re.I)
 
 def is_ts(v): return isinstance(v, str) and re.match(r'^\d{4}-\d{2}-\d{2}', v or '') is not None
